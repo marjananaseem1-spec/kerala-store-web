@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Top-level shop sections: dresses, hampers (matches React routes /dresses, /hampers).
+model Category {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  blurb     String
+  cardImage String
+  sortOrder Int       @default(0)
+  products  Product[]
+}
+
+/// Each item shown on listing and detail pages. `image` is a full URL or a path like /uploads/photo.jpg.
+model Product {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String
+  price            Int
+  shortDescription String
+  description      String
+  image            String
+  /// Filter chips: kasavu, mundu, bridal, wedding, festive, corporate
+  subCategory      String
+  sortOrder        Int      @default(0)
+  categoryId       String
+  category         Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+  @@index([slug])
+}
